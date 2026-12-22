@@ -16,14 +16,14 @@ KanzAI telah aktif secara publik di **Microsoft Azure Container Apps** (Azure fo
 1. Setiap `git push` ke branch `main` memicu **GitHub Actions** (`docker-ci.yml`) untuk menjalankan validasi sintaks Python/JS, build Docker image, smoke-test `/health`, mempublikasikan image bertag unik commit SHA ke **GitHub Container Registry (GHCR)**, lalu otomatis memperbarui container Azure.
 2. **Azure Container Apps** di region `japaneast` menarik langsung image dari GHCR tanpa membutuhkan Azure Container Registry (ACR Tasks), dilengkapi HTTPS TLS otomatis dan *scale-to-zero* (`--min-replicas 0 --max-replicas 1`).
 3. **Alasan `max-replicas: 1` & Ephemeral Storage:** Karena KanzAI menyimpan sesi SQLite dan berkas media (`/data/media/`) pada disk lokal container, batas `max-replicas: 1` menjaga konsistensi data antar-request (menghindari file media `404` atau sesi terpecah antar-replika) sekaligus menghindari risiko *file locking/corrupt* SQLite di atas SMB (Azure Files). Saat tidak ada trafik, container tidur otomatis (riwayat bersifat *ephemeral*); untuk demo presentasi, set sementara `--min-replicas 1`.
-4. **Azure Container Apps Secrets:** Seluruh API key (`GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`), `ADMIN_PIN`, dan `KANZAI_SECRET_KEY` disimpan sebagai **Azure Secrets (`secretref`)** di Portal Azure (`Settings → Secrets`) dan direferensikan oleh *Environment Variables* sehingga tidak pernah tampil dalam teks polos maupun masuk repository GitHub.
+4. **Azure Container Apps Secrets:** Seluruh API key (`GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `POLLINATIONS_API_KEY`), `ADMIN_PIN`, dan `KANZAI_SECRET_KEY` disimpan sebagai **Azure Secrets (`secretref`)** di Portal Azure (`Security → Secrets`) dan direferensikan oleh *Environment Variables* sehingga tidak pernah tampil dalam teks polos maupun masuk repository GitHub.
 
 ### Auto-Deploy Otomatis Setiap `git push` (Full CI/CD)
 Workflow [.github/workflows/docker-ci.yml](.github/workflows/docker-ci.yml) sudah dilengkapi langkah **auto-deploy ke Azure Container Apps**. Cukup lakukan setup 1 kali:
 
-1. Buat Service Principal khusus Resource Group `kanzai-jp-rg` di Azure Cloud Shell:
+1. Buat Service Principal khusus Resource Group `kanzai-jp-rg` di Azure Cloud Shell (ganti `<SUBSCRIPTION_ID>` dengan ID langganan Azure Anda):
    ```bash
-   az ad sp create-for-rbac --name "kanzai-github-deploy" --role Contributor --scopes /subscriptions/26c41161-bc96-4bcf-baa5-1880fbefcab1/resourceGroups/kanzai-jp-rg --query "{clientId:appId, clientSecret:password, tenantId:tenant, subscriptionId:'26c41161-bc96-4bcf-baa5-1880fbefcab1'}" -o json
+   az ad sp create-for-rbac --name "kanzai-github-deploy" --role Contributor --scopes /subscriptions/<SUBSCRIPTION_ID>/resourceGroups/kanzai-jp-rg --query "{clientId:appId, clientSecret:password, tenantId:tenant, subscriptionId:'<SUBSCRIPTION_ID>'}" -o json
    ```
 2. Salin seluruh output JSON `{ ... }` lalu simpan di GitHub repository → **Settings → Secrets and variables → Actions → New repository secret**:
    - **Name:** `AZURE_CREDENTIALS`
@@ -54,7 +54,7 @@ Cocok untuk mahasiswa karena **100% gratis tanpa kartu bank**, langsung mendukun
    - `GROQ_API_KEY` = `gsk_...` *(wajib)*
    - `GEMINI_API_KEY` = `AIza...` *(opsional)*
    - `OPENROUTER_API_KEY` = `sk-or-v1-...` *(opsional)*
-   - `ADMIN_PIN` = buat PIN rahasia Anda (mis. `23670114` atau kode lain) agar menu **Provider API** terkunci dari publik
+   - `ADMIN_PIN` = buat PIN rahasia Anda (jangan gunakan NPM/data publik) agar menu **Provider API** terkunci dari publik
    - `HF_API_KEY` = boleh dikosongkan
 6. Klik **Apply / Deploy Web Service** → tunggu build ±3–5 menit → KanzAI langsung online dengan link HTTPS publik!
 
