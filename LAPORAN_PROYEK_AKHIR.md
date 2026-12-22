@@ -8,7 +8,10 @@
 | **Mata Kuliah** | Cloud Computing |
 | **Proyek** | Tugas Akhir Proyek CC 2026 — Aplikasi Berbasis AI |
 | **Nama Aplikasi** | **KanzAI** |
-| **Teknologi Utama** | Docker, Docker Compose, Python 3.11, FastAPI, SQLite, FFmpeg, Groq Cloud API, Edge Neural TTS, Pollinations.ai |
+| **URL Publik (Cloud Live)** | `https://kanzai.ashyground-76c54bbc.japaneast.azurecontainerapps.io/` |
+| **Repository & Container Image** | `https://github.com/Kanza1610/KanzAI` · `ghcr.io/kanza1610/kanzai:latest` |
+| **Platform Cloud & CI/CD** | Microsoft Azure Container Apps (`japaneast`, 1 vCPU / 2 GiB, Scale 0–3) + GitHub Actions CI/CD |
+| **Teknologi Utama** | Docker, Docker Compose, Python 3.11, FastAPI, SQLite (Fernet), FFmpeg, Groq Cloud, Google Gemini, OpenRouter, Edge Neural TTS, Pollinations.ai |
 
 ---
 
@@ -28,7 +31,7 @@ Aplikasi dirancang menggunakan pendekatan *cloud-native* dan *stateless-compute 
    - Base image ringan `python:3.11-slim` + `ffmpeg` + `curl`.
    - Menjalankan proses sebagai pengguna non-root (`appuser`) untuk keamanan container (*least privilege*).
    - Dilengkapi Docker `HEALTHCHECK` otomatis ke endpoint `GET /health`.
-   - Menyediakan antarmuka web SPA modern (Beranda Bento Hub, glassmorphic UI, Light/Dark Mode) sekaligus REST API terdokumentasi di `/docs`.
+   - Menyediakan antarmuka web SPA bergaya editorial modern (Light/Dark Mode, responsif desktop & mobile, streaming SSE) sekaligus REST API terdokumentasi di `/docs`.
 2. **Persistent Storage (`kanzai_data:/data`)**:
    - Named Docker Volume untuk menyimpan database SQLite (`kanzai.db`) dan berkas media hasil AI (`/data/media/`), sehingga riwayat percakapan, audio TTS, serta gambar hasil generate tidak hilang saat container di-restart atau di-rebuild.
 3. **Multi-Provider Cloud Router & Auto-Failover (`.env` + Menu Provider API)**:
@@ -63,17 +66,52 @@ Aplikasi dirancang menggunakan pendekatan *cloud-native* dan *stateless-compute 
 
 ---
 
-## 4. Cara Pengujian & Demo
+## 4. Implementasi Cloud Deployment, CI/CD & Studi Kasus Multi-Region
 
-1. Jalankan container:
+Aplikasi tidak hanya berjalan lokal menggunakan Docker Compose, melainkan telah di-deploy secara publik ke **Microsoft Azure Container Apps** dengan pipeline **GitHub Actions → GitHub Container Registry (GHCR) → Azure Container Apps**:
+
+1. **Otomasi CI/CD (`docker-ci.yml`)**: Setiap perubahan yang di-push ke branch `main` diuji sintaks Python (`py_compile`) dan JavaScript (`node --check`), dibangun menjadi image container Docker, diuji endpoint `/health` di dalam runner CI, lalu dipublikasikan otomatis ke `ghcr.io/kanza1610/kanzai:latest`.
+2. **Serverless Container Auto-Scaling**: Container berjalan dengan alokasi `1.0 vCPU` dan `2.0 GiB RAM`, mendukung *scale-to-zero* (`min-replicas: 0`) saat tidak ada trafik agar hemat kredit cloud, serta *auto-scale* otomatis hingga `3` replika saat beban meningkat.
+3. **Studi Kasus Cloud Engineering (Kendala Nyata & Solusi)**:
+   - *Subscription Policy Restriction*: Region `southeastasia` dibatasi oleh kebijakan Azure for Students (`RequestDisallowedByAzure`); diidentifikasi melalui `az policy assignment list` (`japaneast`, `eastasia`, `indonesiacentral`, `australiaeast`, `indiasouthcentral`).
+   - *ACR Tasks Restriction*: Build langsung di Azure Container Registry tidak diizinkan pada paket Student (`TasksOperationsNotAllowed`); diatasi dengan memisahkan proses build ke **GitHub Actions + GHCR**.
+   - *API Geo-Restriction & Stateless Migration*: Saat diuji di region `eastasia` (Hong Kong), API Groq (`403`) dan Google Gemini (`400: User location is not supported`) memblokir trafik dari wilayah Hong Kong. Karena aplikasi bersifat *containerized* dan *stateless*, migrasi penuh ke region **`japaneast` (Tokyo)** berhasil dilakukan dalam waktu < 2 menit tanpa mengubah satu baris kode pun, dan seluruh provider langsung berfungsi normal.
+
+---
+
+## 5. Hasil Pengujian Live di Azure Cloud (`japaneast`)
+
+Pengujian dilakukan langsung ke URL publik `https://kanzai.ashyground-76c54bbc.japaneast.azurecontainerapps.io/`:
+
+| Pengujian / Modul | Provider & Model | Status | Latensi / Hasil |
+|---|---|---|---|
+| **Health & Cloud Info** (`GET /health`) | Azure Container Apps `japaneast` | **PASS** | `app=ok`, `v1.2.0`, 3 provider LLM aktif, `admin_pin_protected=true` |
+| **Keamanan Admin PIN** (`POST /api/providers/.../test`) | Middleware `X-Admin-Pin` | **PASS** | `HTTP 403 Forbidden` tanpa PIN valid |
+| **Chatbot LLM SSE Streaming** (`POST /api/chat/stream`) | Groq (`openai/gpt-oss-120b`) | **PASS** | `1.13 dtk` (132 event SSE real-time) |
+| **Arena Model (Paralel 3 Provider)** (`POST /api/arena`) | Groq / Gemini / OpenRouter | **PASS** | Groq **`0.52 dtk`**, Gemini **`1.06 dtk`**, OpenRouter **`1.52 dtk`** |
+| **Audio to Text + Notulen** (`rapat-contoh.mp3`) | Groq Whisper + `gpt-oss-120b` | **PASS** | `3.41 dtk` (18 segmen + 2.849 karakter notulen terstruktur) |
+| **Text to Audio (Neural TTS)** | Edge Neural TTS (`id-ID-GadisNeural`) | **PASS** | Audio MP3 `29.5 KB`, gratis tanpa API key |
+| **Translate Multi Language** | Groq LLM (Auto-Failover) | **PASS** | Deteksi otomatis + gaya bahasa + catatan nuansa |
+| **Image to Text (OCR Vision)** | Groq Vision (`qwen/qwen3.8-27b`) | **PASS** | `3.09 dtk`, ekstraksi teks akurat |
+| **Text to Image** | Pollinations.ai (+ opsional HF) | **PASS** | Generate gambar AI + Prompt Enhancer |
+| **Auto Caption (Subtitle & Sosmed)** | Whisper + FFmpeg + Groq LLM | **PASS** | 3 variasi caption + 8 tagar & burn-in `.mp4` |
+
+---
+
+## 6. Cara Menjalankan Lokal & Demo
+
+1. **Akses Langsung Cloud (Tanpa Instalasi):** buka **`https://kanzai.ashyground-76c54bbc.japaneast.azurecontainerapps.io/`** dari browser laptop maupun HP.
+2. **Menjalankan Lokal dengan Docker Compose:**
    ```powershell
    cd "C:\semester 7\cloud computing\PROJECT AKHIR\kanzai"
    docker compose up -d --build
    docker compose ps
    ```
-2. Verifikasi endpoint kesehatan di `http://localhost:8000/health` (menghasilkan `"app": "ok"`, `"name": "KanzAI"`).
-3. Buka aplikasi **KanzAI** di `http://localhost:8000`:
-   - Di halaman **Beranda**, coba ketik pertanyaan di *Omni-Prompt Bar* atau klik kartu salah satu dari 7 skill AI.
+3. Verifikasi endpoint kesehatan di `http://localhost:8000/health` (menghasilkan `"app": "ok"`, `"name": "KanzAI"`).
+4. Demo fitur unggulan di aplikasi **KanzAI**:
+   - **Beranda & Chatbot LLM**: ketik pertanyaan langsung, lampirkan file PDF/TXT untuk tanya jawab dokumen, dan amati jawaban streaming real-time.
+   - **Arena Model**: uji satu pertanyaan serentak ke Groq, Google Gemini, dan OpenRouter lalu ekspor tabel benchmark `.md`.
    - **Audio to Text**: klik tombol **Uji Audio Contoh (`rapat-contoh.mp3`)** untuk langsung melihat transkrip bertimestamp, subtitle `.srt`, dan notulen rapat otomatis.
-   - **Text to Image → Auto Caption**: generate gambar AI lalu klik **Buat Auto Caption →** untuk langsung membuatkan caption & hashtag Instagram dari gambar tersebut.
+   - **Auto Caption → Subtitle Video**: unggah video pendek untuk menghasilkan `.srt`/`.vtt`, terjemahan otomatis, dan *burn-in* `.mp4`.
+   - **Text to Image → Caption Sosmed**: generate gambar AI lalu klik **Buat Caption** untuk langsung membuatkan caption & hashtag.
    - **Cloud Monitor**: periksa statistik permintaan dan rata-rata latensi live setiap layanan AI.

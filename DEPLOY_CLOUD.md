@@ -1,10 +1,35 @@
 # Panduan Deploy Publik & Scaling Cloud — KanzAI
 
-`app/Dockerfile` KanzAI sudah mendukung variabel lingkungan `PORT` secara dinamis, keamanan **Admin PIN** (`ADMIN_PIN`), enkripsi API key di SQLite (`KANZAI_SECRET_KEY`), dan **Rate Limiting** (`RATE_LIMIT_PER_MIN`), sehingga image Docker yang sama bisa langsung di-deploy ke cloud publik.
+`app/Dockerfile` KanzAI sudah mendukung variabel lingkungan `PORT` secara dinamis, keamanan **Admin PIN** (`ADMIN_PIN`), enkripsi API key di SQLite (`KANZAI_SECRET_KEY`), dan **Rate Limiting** (`RATE_LIMIT_PER_MIN`), sehingga image Docker yang sama dapat dijalankan lokal maupun di-deploy ke cloud publik.
 
 ---
 
-## Opsi 0: Render.com (Gratis Rp 0, Tanpa Kartu Kredit — Direkomendasikan)
+## Produksi Aktif: Microsoft Azure Container Apps + GitHub Actions GHCR
+
+KanzAI telah aktif secara publik di **Microsoft Azure Container Apps** (Azure for Students, tanpa kartu kredit, region **Japan East / Tokyo**, 1.0 vCPU, 2.0 GiB RAM, *auto-scale* 0–3 replika):
+
+- **URL Publik HTTPS:** `https://kanzai.ashyground-76c54bbc.japaneast.azurecontainerapps.io/`
+- **Health Endpoint:** `https://kanzai.ashyground-76c54bbc.japaneast.azurecontainerapps.io/health`
+- **Registry Image:** `ghcr.io/kanza1610/kanzai:latest` *(dibangun otomatis oleh `.github/workflows/docker-ci.yml`)*
+
+### Arsitektur Deployment Azure yang Digunakan
+1. Setiap `git push` ke branch `main` memicu **GitHub Actions** (`docker-ci.yml`) untuk menjalankan validasi sintaks Python/JS, build Docker image multi-platform, smoke-test `/health`, lalu mempublikasikan image ke **GitHub Container Registry (GHCR)**.
+2. **Azure Container Apps** di region `japaneast` menarik langsung image `ghcr.io/kanza1610/kanzai:latest` tanpa membutuhkan Azure Container Registry (ACR Tasks), dilengkapi HTTPS TLS otomatis dan scale-to-zero (`--min-replicas 0 --max-replicas 3`).
+3. Seluruh API key dan `ADMIN_PIN` disuntikkan melalui Azure Container Apps Environment Variables (tidak pernah disimpan di repository GitHub).
+
+### Perintah Update Image Setelah `git push` Baru
+Setelah workflow GitHub Actions selesai (hijau), perbarui container Azure cukup dengan satu baris di Azure Cloud Shell:
+
+```bash
+az containerapp update \
+  --name kanzai \
+  --resource-group kanzai-jp-rg \
+  --image ghcr.io/kanza1610/kanzai:latest
+```
+
+---
+
+## Opsi Alternatif 1: Render.com (Gratis Rp 0, Tanpa Kartu Kredit)
 
 Cocok untuk mahasiswa karena **100% gratis tanpa kartu bank**, langsung mendukung `Dockerfile` KanzAI lewat file `render.yaml`, mendapat **750 jam/bulan**, **HTTPS publik** (`https://kanzai.onrender.com`), dan **auto-deploy** setiap `git push` ke GitHub.
 

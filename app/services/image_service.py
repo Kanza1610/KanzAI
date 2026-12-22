@@ -83,9 +83,11 @@ async def _generate_pollinations(
         )
         headers["Authorization"] = f"Bearer {prov['api_key']}"
     else:
+        # Mode gratis tanpa API key: jangan kirim nologo=true karena Pollinations
+        # mengembalikan HTTP 402 Payment Required jika nologo=true dipakai tanpa key.
         url = (
             f"{prov['base_url']}/prompt/{encoded}"
-            f"?width={width}&height={height}&seed={seed}&nologo=true"
+            f"?width={width}&height={height}&seed={seed}"
         )
 
     last_err = "Layanan Pollinations sedang sibuk."
@@ -104,10 +106,23 @@ async def _generate_pollinations(
                     return resp.content, ext, "Pollinations.ai"
                 except Exception:
                     last_err = "Respons bukan gambar valid (kemungkinan batas rate-limit)."
+            elif resp.status_code == 402:
+                # Jika memakai key tapi kuota/fitur berbayar ditolak, fallback sekali ke URL gratis standar
+                if prov["api_key"] and "gen.pollinations.ai" in url:
+                    url = (
+                        f"{prov['base_url']}/prompt/{encoded}"
+                        f"?width={width}&height={height}&seed={seed}"
+                    )
+                    headers.pop("Authorization", None)
+                    continue
+                last_err = (
+                    "Pollinations mengembalikan HTTP 402 (butuh API key / kuota). "
+                    "Tambahkan key gratis dari enter.pollinations.ai atau token Hugging Face di menu Provider API."
+                )
             elif resp.status_code in (429, 502, 503, 520, 524, 530):
                 last_err = (
                     f"Server gambar gratis sedang padat ({resp.status_code}). "
-                    "Tunggu 30-45 detik atau tambahkan token Hugging Face di menu Provider API."
+                    "Tunggu 15-30 detik atau tambahkan token Hugging Face di menu Provider API."
                 )
             else:
                 last_err = f"Pollinations error {resp.status_code}: {resp.text[:200]}"

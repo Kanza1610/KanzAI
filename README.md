@@ -3,6 +3,11 @@
 **Tugas Proyek Akhir Cloud Computing 2026**
 Dikembangkan oleh **Elbha Aulia Kanza Prathista (NPM 23670114)** sebagai pengembangan penuh dari studi kasus praktikum `notulen-rapat-ai` (FastAPI + Docker + OpenAI-compatible Cloud API).
 
+- **Live Cloud Demo (Azure Container Apps · Japan East):** [https://kanzai.ashyground-76c54bbc.japaneast.azurecontainerapps.io/](https://kanzai.ashyground-76c54bbc.japaneast.azurecontainerapps.io/)
+- **Swagger API Docs (Live):** [https://kanzai.ashyground-76c54bbc.japaneast.azurecontainerapps.io/docs](https://kanzai.ashyground-76c54bbc.japaneast.azurecontainerapps.io/docs)
+- **Container Image (GHCR Public):** `ghcr.io/kanza1610/kanzai:latest`
+- **Repository GitHub & CI/CD:** [https://github.com/Kanza1610/KanzAI](https://github.com/Kanza1610/KanzAI)
+
 ---
 
 ## Fitur Lengkap (7 Skill AI + Beranda Studio & Cloud Monitor)
@@ -37,16 +42,18 @@ KanzAI mendukung banyak provider AI sekaligus yang dapat dipilih per-modul maupu
 
 > **Manajemen Key di Web:** Selain lewat `.env`, Anda bisa menambah, menguji koneksi (*Test Connection*), dan mengganti model tiap provider langsung dari menu **Provider API** di web tanpa perlu rebuild container.
 
-## Arsitektur Sistem
+## Arsitektur Sistem & Cloud CI/CD
 
 ```
-                           MODE RINGAN (DEFAULT)
-[Browser SPA] ──HTTP:8000──► [Container: kanzai-app (FastAPI + ffmpeg + SQLite)]
-                                 │
-                                 ├──► HTTPS ──► Groq Cloud API (LLM Chat, Translate, Whisper STT, Vision)
+  [Git Push (main)] ──► [GitHub Actions CI/CD] ──► [GHCR: ghcr.io/kanza1610/kanzai:latest]
+                           (Syntax + Build + /health)                │
+                                                                     ▼
+  [Browser / HP] ──HTTPS──► [Microsoft Azure Container Apps (Japan East · 1 vCPU · 2 GiB · Scale 0-3)]
+                                 │  (atau Lokal: Docker Compose http://localhost:8000)
+                                 ├──► HTTPS ──► Groq Cloud / Google Gemini / OpenRouter (Auto-Failover)
                                  ├──► HTTPS ──► Edge Neural TTS / gTTS (Gratis tanpa key)
-                                 ├──► HTTPS ──► Pollinations.ai / HF (Text-to-Image gratis)
-                                 └──► Volume ─► kanzai_data:/data (kanzai.db + media/)
+                                 ├──► HTTPS ──► Pollinations.ai / Hugging Face (Text-to-Image gratis)
+                                 └──► Storage ► SQLite (Fernet Encrypted Keys) + Media Output (/data)
 ```
 
 ---

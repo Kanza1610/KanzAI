@@ -100,7 +100,7 @@ PROVIDER_CATALOG: dict[str, dict[str, Any]] = {
         "name": "Pollinations.ai",
         "capabilities": ["image"],
         "requires_key": False,
-        "docs_url": "https://pollinations.ai",
+        "docs_url": "https://enter.pollinations.ai",
         "key_placeholder": "(opsional, gratis tanpa key)",
         "default_base_url": lambda: config.POLLINATIONS_BASE_URL,
         "default_api_key": lambda: config.POLLINATIONS_API_KEY,
