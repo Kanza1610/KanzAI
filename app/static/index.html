@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KanzAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <button id="mobile-menu-btn" class="icon-btn" aria-label="Buka menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="mobile-brand">
+        <span class="k-mark sm">K</span>
+        <span>KanzAI</span>
+      </div>
+      <button id="theme-toggle-mobile" class="icon-btn" aria-label="Ganti tema">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </header>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand" id="brand-home-trigger" role="button" tabindex="0">
+        <div class="k-mark" aria-hidden="true">K</div>
+        <div>
+          <div class="brand-title">KanzAI</div>
+          <div class="brand-sub">Cloud Computing 2026</div>
+        </div>
+      </div>
+
+      <nav class="nav-scroll" aria-label="Navigasi utama">
+        <button class="nav-item active" data-view="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+          <span>Beranda</span>
+        </button>
+
+        <div class="nav-label">Modul</div>
+
+        <button class="nav-item" data-view="chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Chatbot LLM</span>
+        </button>
+
+        <button class="nav-item" data-view="stt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+          <span>Audio to Text</span>
+        </button>
+
+        <button class="nav-item" data-view="tts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span>Text to Audio</span>
+        </button>
+
+        <button class="nav-item" data-view="translate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg>
+          <span>Translate</span>
+        </button>
+
+        <button class="nav-item" data-view="vision">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Image to Text</span>
+        </button>
+
+        <button class="nav-item" data-view="imagegen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span>Text to Image</span>
+        </button>
+
+        <button class="nav-item" data-view="caption">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Auto Caption</span>
+        </button>
+
+        <button class="nav-item" data-view="arena">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/></svg>
+          <span>Arena Model</span>
+        </button>
+
+        <div class="nav-label">Sistem</div>
+
+        <button class="nav-item" data-view="providers">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span>Provider API</span>
+        </button>
+
+        <button class="nav-item" data-view="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Riwayat</span>
+        </button>
+
+        <button class="nav-item" data-view="monitor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Monitor</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="author-row">
+          <div class="author-meta">
+            <div class="author-name" id="author-info">Elbha Aulia Kanza</div>
+            <div class="author-npm">23670114</div>
+          </div>
+          <button id="theme-toggle" class="icon-btn small" title="Ganti tema Terang / Gelap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Workspace -->
+    <div class="workspace-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span id="topbar-breadcrumb" class="topbar-title">Beranda</span>
+        </div>
+        <div class="topbar-right">
+          <span class="status-inline" id="api-status-pill">
+            <span class="status-dot"></span>
+            <span id="api-status-text">Memeriksa...</span>
+          </span>
+          <a href="/docs" target="_blank" class="text-link">API Docs</a>
+          <a href="/health" target="_blank" class="text-link mono">/health</a>
+        </div>
+      </header>
+
+      <main class="main-content">
+
+        <!-- ==================== 0. BERANDA ==================== -->
+        <section id="view-home" class="view active">
+          <div class="home-shell">
+            <div class="home-intro">
+              <h1 class="home-title">KanzAI</h1>
+              <p class="home-sub">7 modul AI dalam satu container Docker.</p>
+            </div>
+
+            <!-- Satu baris status tipis -->
+            <div class="status-line" id="home-stats-strip">
+              <span class="status-seg"><span class="dot-ok"></span><span id="home-stat-status">Online</span></span>
+              <span class="sep">/</span>
+              <span class="status-seg mono" id="home-stat-model">—</span>
+              <span class="sep">/</span>
+              <span class="status-seg"><span id="home-stat-reqs">0</span> permintaan</span>
+              <span class="sep">/</span>
+              <span class="status-seg"><span id="home-stat-chats">0</span> sesi chat</span>
+            </div>
+
+            <!-- Onboarding bila belum ada API key -->
+            <div id="home-onboarding" class="onboarding-bar hidden">
+              <div>
+                <strong>API key belum diatur.</strong> Tambahkan minimal satu key gratis (Groq, Gemini, atau OpenRouter) untuk mulai memakai KanzAI.
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="home-goto-providers">Buka Provider API</button>
+            </div>
+
+            <!-- Area Utama: Chatbot LLM (bobot terbesar) -->
+            <div class="primary-chat-stage">
+              <div class="stage-head">
+                <div class="stage-title-row">
+                  <h2>Chatbot LLM</h2>
+                  <span class="stage-note">Modul utama</span>
+                </div>
+                <button type="button" class="text-action" id="open-full-chat-btn">Buka ruang penuh →</button>
+              </div>
+
+              <form id="hero-omni-form" class="stage-composer">
+                <textarea id="hero-omni-input" rows="3" placeholder="Tanya sesuatu, tempel kode, atau mulai diskusi dengan KanzAI..."></textarea>
+                <div class="stage-composer-foot">
+                  <span class="muted-text">Enter untuk kirim · Shift+Enter baris baru</span>
+                  <button type="submit" class="btn btn-primary">Mulai Chat</button>
+                </div>
+              </form>
+
+              <div id="home-recent-chats" class="recent-chats hidden"></div>
+            </div>
+
+            <!-- Daftar Ringkas 6 Modul Lain (baris horizontal, tanpa kartu seragam) -->
+            <div class="modules-section">
+              <div class="section-label">Modul lain</div>
+              <div class="module-list">
+                <button type="button" class="module-row" data-goto="stt">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+                  <span class="row-name">Audio to Text</span>
+                  <span class="row-desc">Transkrip rekaman audio bertimestamp dan notulen rapat.</span>
+                  <span class="row-arrow">→</span>
+                </button>
+
+                <button type="button" class="module-row" data-goto="tts">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                  <span class="row-name">Text to Audio</span>
+                  <span class="row-desc">Ubah teks menjadi suara MP3 dalam 12 pilihan bahasa.</span>
+                  <span class="row-arrow">→</span>
+                </button>
+
+                <button type="button" class="module-row" data-goto="translate">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg>
+                  <span class="row-name">Translate</span>
+                  <span class="row-desc">Terjemahan 16 bahasa termasuk Jawa dan Sunda.</span>
+                  <span class="row-arrow">→</span>
+                </button>
+
+                <button type="button" class="module-row" data-goto="vision">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <span class="row-name">Image to Text</span>
+                  <span class="row-desc">OCR dokumen, deskripsi visual, dan tanya jawab gambar.</span>
+                  <span class="row-arrow">→</span>
+                </button>
+
+                <button type="button" class="module-row" data-goto="imagegen">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  <span class="row-name">Text to Image</span>
+                  <span class="row-desc">Buat gambar dari prompt dengan 8 pilihan gaya.</span>
+                  <span class="row-arrow">→</span>
+                </button>
+
+                <button type="button" class="module-row" data-goto="caption">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  <span class="row-name">Auto Caption</span>
+                  <span class="row-desc">Subtitle video otomatis (.srt/.mp4) dan caption foto media sosial.</span>
+                  <span class="row-arrow">→</span>
+                </button>
+
+                <button type="button" class="module-row" data-goto="arena">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/></svg>
+                  <span class="row-name">Arena Model</span>
+                  <span class="row-desc">Bandingkan jawaban dan kecepatan Groq, Gemini, dan OpenRouter.</span>
+                  <span class="row-arrow">→</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 1. CHATBOT LLM ==================== -->
+        <section id="view-chat" class="view">
+          <div class="chat-layout">
+            <div class="chat-sessions-panel">
+              <button id="new-chat-btn" class="btn btn-primary full-width">+ Obrolan Baru</button>
+              <div class="sessions-label">Riwayat</div>
+              <div id="chat-sessions-list" class="sessions-list"></div>
+            </div>
+
+            <div class="chat-main">
+              <div class="chat-toolbar">
+                <h1 class="view-title-sm">Chatbot LLM</h1>
+                <div class="chat-controls">
+                  <select id="chat-provider" class="select-sm" title="Provider AI"></select>
+                  <select id="chat-persona" class="select-sm" title="Persona"></select>
+                  <select id="chat-model" class="select-sm" title="Model"></select>
+                  <label class="temp-control" title="Temperature">
+                    <span>Temp</span>
+                    <input type="range" id="chat-temp" min="0" max="1.2" step="0.1" value="0.6" />
+                    <span id="chat-temp-val">0.6</span>
+                  </label>
+                  <button id="export-chat-btn" class="btn btn-ghost btn-sm" title="Ekspor .md">Ekspor</button>
+                </div>
+              </div>
+
+              <div id="chat-messages" class="chat-messages">
+                <div class="chat-empty" id="chat-empty">
+                  <h2>Mulai percakapan baru</h2>
+                  <p>Riwayat tersimpan otomatis di database lokal container.</p>
+                  <div class="prompt-starters">
+                    <button class="starter-chip" data-prompt="Jelaskan arsitektur Docker Compose untuk aplikasi AI dan perbedaan mode API cloud dibanding model lokal.">Arsitektur Docker AI</button>
+                    <button class="starter-chip" data-prompt="Bandingkan Groq API, Google Gemini API, dan Ollama lokal dari sisi kecepatan dan resource.">Groq vs Gemini vs Ollama</button>
+                    <button class="starter-chip" data-prompt="Buatkan contoh endpoint FastAPI untuk menerima upload file dan mengembalikan metadata JSON.">Contoh FastAPI Upload</button>
+                  </div>
+                </div>
+              </div>
+
+              <form id="chat-form" class="chat-composer-wrap">
+                <div id="chat-doc-chip" class="doc-chip hidden">
+                  <span id="chat-doc-label"></span>
+                  <button type="button" id="chat-doc-clear" class="doc-clear-btn" title="Hapus lampiran">×</button>
+                </div>
+                <div class="chat-composer">
+                  <input type="file" id="chat-doc-file" accept=".pdf,.txt,.md,.csv,.json,.py,.js,.html,.css" hidden />
+                  <button type="button" id="chat-attach-btn" class="icon-btn" title="Lampirkan dokumen (PDF, TXT, MD, kode)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                  </button>
+                  <button type="button" id="chat-mic-btn" class="icon-btn mic-btn" title="Input suara">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+                  </button>
+                  <textarea id="chat-input" rows="1" placeholder="Ketik pesan atau lampirkan PDF... (Enter kirim, Shift+Enter baris baru)"></textarea>
+                  <button type="submit" id="chat-send-btn" class="btn btn-primary">Kirim</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. AUDIO TO TEXT ==================== -->
+        <section id="view-stt" class="view">
+          <div class="view-header">
+            <div>
+              <h1>Audio to Text</h1>
+              <p class="view-desc">Transkrip rekaman bertimestamp, subtitle SRT, dan notulen rapat otomatis.</p>
+            </div>
+            <button id="stt-sample-btn" class="btn btn-outline">Uji rapat-contoh.mp3</button>
+          </div>
+
+          <div class="grid-2-asym">
+            <form id="stt-form" class="panel form-stack">
+              <div class="field">
+                <label>Judul Rekaman / Rapat</label>
+                <input type="text" id="stt-title" placeholder="Contoh: Rapat Koordinasi Unit TIK" />
+              </div>
+
+              <div class="field">
+                <label>File Audio / Video</label>
+                <div class="dropzone" id="stt-dropzone">
+                  <input type="file" id="stt-file" accept="audio/*,video/mp4,.mp3,.wav,.m4a,.ogg,.webm,.flac,.aac" hidden />
+                  <div class="dropzone-content">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <div id="stt-file-label">Pilih atau seret file audio ke sini</div>
+                    <small>mp3, wav, m4a, ogg, webm, mp4 · Maks 100 MB</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mic-recorder-box">
+                <button type="button" id="stt-record-btn" class="btn btn-outline">
+                  <span class="rec-dot"></span> Rekam Mikrofon
+                </button>
+                <div id="stt-wave" class="wave-bars hidden" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <span id="stt-record-status" class="muted-text">Siap merekam</span>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label>Bahasa Audio</label>
+                  <select id="stt-lang">
+                    <option value="id">Bahasa Indonesia</option>
+                    <option value="en">English</option>
+                    <option value="jw">Bahasa Jawa</option>
+                    <option value="">Deteksi Otomatis</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Provider Notulen (LLM)</label>
+                  <select id="stt-provider" class="llm-provider-select"></select>
+                </div>
+              </div>
+
+              <label class="toggle-label">
+                <input type="checkbox" id="stt-minutes" checked />
+                <span>Ringkas transkrip menjadi notulen rapat otomatis</span>
+              </label>
+
+              <button type="submit" id="stt-submit" class="btn btn-primary btn-lg">Proses Transkripsi</button>
+            </form>
+
+            <div class="panel result-card">
+              <div class="result-header">
+                <h3>Hasil</h3>
+                <div class="tab-pills" id="stt-result-tabs">
+                  <button class="pill active" data-tab="notulen">Notulen</button>
+                  <button class="pill" data-tab="transkrip">Transkrip</button>
+                  <button class="pill" data-tab="srt">SRT</button>
+                </div>
+              </div>
+              <div id="stt-meta" class="meta-bar hidden"></div>
+              <div id="stt-output" class="result-body empty-state-box">
+                Unggah rekaman, rekam suara, atau uji dengan file contoh.
+              </div>
+              <div id="stt-actions" class="action-bar hidden">
+                <button class="btn btn-ghost btn-sm" id="stt-copy-btn">Salin</button>
+                <button class="btn btn-ghost btn-sm" id="stt-dl-notulen">Unduh Notulen</button>
+                <button class="btn btn-ghost btn-sm" id="stt-dl-transkrip">Unduh Transkrip</button>
+                <button class="btn btn-ghost btn-sm" id="stt-dl-srt">Unduh SRT</button>
+                <button class="btn btn-outline btn-sm" id="stt-send-translate">Terjemahkan</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. TEXT TO AUDIO ==================== -->
+        <section id="view-tts" class="view">
+          <div class="view-header">
+            <div>
+              <h1>Text to Audio</h1>
+              <p class="view-desc">Ubah teks menjadi audio MP3 dalam 12 suara multibahasa.</p>
+            </div>
+          </div>
+
+          <div class="grid-2-asym">
+            <form id="tts-form" class="panel form-stack">
+              <div class="field">
+                <div class="field-row">
+                  <label>Teks</label>
+                  <span id="tts-char-count" class="muted-text">0 / 4000</span>
+                </div>
+                <textarea id="tts-text" rows="7" placeholder="Tulis teks yang ingin dibacakan menjadi MP3..."></textarea>
+                <div class="quick-presets">
+                  <button type="button" class="chip-btn tts-preset" data-voice="id-ID-GadisNeural" data-text="Halo, ini adalah pengujian sintesis suara pada aplikasi KanzAI yang berjalan di dalam container Docker.">Contoh ID</button>
+                  <button type="button" class="chip-btn tts-preset" data-voice="en-US-AriaNeural" data-text="Hello, this is a text-to-speech test running inside the KanzAI Docker container.">Contoh EN</button>
+                  <button type="button" class="chip-btn tts-preset" data-voice="ja-JP-NanamiNeural" data-text="こんにちは。カンズAIの音声合成テストです。">Contoh JA</button>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label>Suara & Bahasa</label>
+                  <select id="tts-voice"></select>
+                </div>
+                <div class="field">
+                  <label>Engine TTS</label>
+                  <select id="tts-engine">
+                    <option value="auto">Auto (Edge Neural + gTTS)</option>
+                    <option value="edge">Edge Neural TTS</option>
+                    <option value="gtts">Google TTS (gTTS)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <div class="field-row">
+                    <label>Kecepatan</label>
+                    <span id="tts-rate-val" class="mono-sm">0%</span>
+                  </div>
+                  <input type="range" id="tts-rate" min="-35" max="35" step="5" value="0" />
+                </div>
+                <div class="field">
+                  <div class="field-row">
+                    <label>Nada (Pitch)</label>
+                    <span id="tts-pitch-val" class="mono-sm">0Hz</span>
+                  </div>
+                  <input type="range" id="tts-pitch" min="-15" max="15" step="3" value="0" />
+                </div>
+              </div>
+
+              <button type="submit" id="tts-submit" class="btn btn-primary btn-lg">Buat Audio MP3</button>
+            </form>
+
+            <div class="panel result-card">
+              <div class="result-header">
+                <h3>Pemutar Audio</h3>
+              </div>
+              <div id="tts-result" class="tts-result-box empty-state-box">
+                Hasil audio MP3 akan tampil di sini.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. TRANSLATE ==================== -->
+        <section id="view-translate" class="view">
+          <div class="view-header">
+            <div>
+              <h1>Translate</h1>
+              <p class="view-desc">Terjemahan 16 bahasa termasuk Jawa dan Sunda, dengan gaya bahasa dan cara baca.</p>
+            </div>
+          </div>
+
+          <div class="panel translate-card">
+            <div class="translate-bar">
+              <select id="tr-source"></select>
+              <button type="button" id="tr-swap" class="icon-btn swap-btn" title="Tukar bahasa">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              </button>
+              <select id="tr-target"></select>
+              <select id="tr-tone">
+                <option value="Natural">Gaya: Natural</option>
+                <option value="Formal / Resmi">Gaya: Formal</option>
+                <option value="Santai / Kasual">Gaya: Santai</option>
+                <option value="Akademik / Ilmiah">Gaya: Akademik</option>
+                <option value="Bisnis / Profesional">Gaya: Bisnis</option>
+              </select>
+              <select id="tr-provider" class="llm-provider-select" title="Provider LLM"></select>
+            </div>
+
+            <div class="grid-2 translate-panes">
+              <div class="pane">
+                <textarea id="tr-input" rows="8" placeholder="Ketik atau tempel teks sumber..."></textarea>
+                <div class="pane-footer">
+                  <span id="tr-char-count" class="muted-text">0 karakter</span>
+                  <button id="tr-submit" class="btn btn-primary">Terjemahkan</button>
+                </div>
+              </div>
+              <div class="pane output-pane">
+                <div id="tr-output" class="tr-output-text muted-text">Hasil terjemahan akan tampil di sini.</div>
+                <div id="tr-extra" class="tr-extra hidden"></div>
+                <div class="pane-footer">
+                  <span id="tr-meta" class="muted-text"></span>
+                  <div class="btn-group">
+                    <button type="button" id="tr-copy" class="btn btn-ghost btn-sm" disabled>Salin</button>
+                    <button type="button" id="tr-speak" class="btn btn-outline btn-sm" disabled>Dengarkan</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="tr-audio-wrap" class="inline-audio hidden"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. IMAGE TO TEXT ==================== -->
+        <section id="view-vision" class="view">
+          <div class="view-header">
+            <div>
+              <h1>Image to Text</h1>
+              <p class="view-desc">OCR dokumen, deskripsi visual, analisis diagram/kode, dan tanya jawab gambar.</p>
+            </div>
+          </div>
+
+          <div class="grid-2-asym">
+            <form id="vis-form" class="panel form-stack">
+              <div class="field">
+                <label>Gambar (PNG, JPG, WEBP)</label>
+                <div class="dropzone image-dropzone" id="vis-dropzone">
+                  <input type="file" id="vis-file" accept="image/*" hidden />
+                  <img id="vis-preview" class="preview-img hidden" alt="Pratinjau gambar" />
+                  <div id="vis-placeholder" class="dropzone-content">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    <div>Pilih atau seret gambar ke sini</div>
+                    <small>Maks 15 MB</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Mode</label>
+                <div class="segmented" id="vis-modes">
+                  <button type="button" class="seg-btn active" data-mode="ocr">OCR</button>
+                  <button type="button" class="seg-btn" data-mode="describe">Deskripsi</button>
+                  <button type="button" class="seg-btn" data-mode="analyze">Analisis</button>
+                  <button type="button" class="seg-btn" data-mode="qa">Tanya Jawab</button>
+                </div>
+              </div>
+
+              <div class="field hidden" id="vis-question-wrap">
+                <label>Pertanyaan</label>
+                <input type="text" id="vis-question" placeholder="Apa yang ingin ditanyakan tentang gambar ini?" />
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label>Bahasa Output</label>
+                  <select id="vis-lang">
+                    <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                    <option value="English">English</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Provider Vision</label>
+                  <select id="vis-provider" class="vision-provider-select"></select>
+                </div>
+              </div>
+
+              <button type="submit" id="vis-submit" class="btn btn-primary btn-lg">Analisis Gambar</button>
+            </form>
+
+            <div class="panel result-card">
+              <div class="result-header">
+                <h3>Hasil Analisis</h3>
+                <span id="vis-meta" class="muted-text"></span>
+              </div>
+              <div id="vis-output" class="result-body empty-state-box">
+                Unggah dokumen, screenshot, diagram, atau foto untuk diproses.
+              </div>
+              <div id="vis-actions" class="action-bar hidden">
+                <button class="btn btn-ghost btn-sm" id="vis-copy">Salin</button>
+                <button class="btn btn-ghost btn-sm" id="vis-download">Unduh (.txt)</button>
+                <button class="btn btn-outline btn-sm" id="vis-speak">Bacakan</button>
+              </div>
+              <div id="vis-audio-wrap" class="inline-audio hidden"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 6. TEXT TO IMAGE ==================== -->
+        <section id="view-imagegen" class="view">
+          <div class="view-header">
+            <div>
+              <h1>Text to Image</h1>
+              <p class="view-desc">Buat gambar dari prompt dengan 8 pilihan gaya dan kontrol rasio aspek.</p>
+            </div>
+          </div>
+
+          <div class="grid-2-asym">
+            <form id="img-form" class="panel form-stack">
+              <div class="field">
+                <label>Prompt</label>
+                <textarea id="img-prompt" rows="4" placeholder="Deskripsikan gambar yang ingin dibuat..."></textarea>
+                <div class="quick-presets">
+                  <button type="button" class="chip-btn img-preset" data-style="3d_isometric" data-prompt="Ruang server cloud computing modern gaya isometrik 3D dengan pencahayaan bersih">Server 3D</button>
+                  <button type="button" class="chip-btn img-preset" data-style="anime" data-prompt="Pemandangan Candi Borobudur saat matahari terbit dengan kabut pagi tipis">Borobudur</button>
+                  <button type="button" class="chip-btn img-preset" data-style="realistic" data-prompt="Meja kerja minimalis dengan laptop, cangkir kopi, dan cahaya matahari pagi dari jendela">Meja Kerja</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Gaya Visual</label>
+                <div id="img-style-grid" class="style-grid"></div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label>Provider Gambar</label>
+                  <select id="img-provider">
+                    <option value="auto">Auto (Failover)</option>
+                    <option value="pollinations">Pollinations.ai</option>
+                    <option value="huggingface">Hugging Face (FLUX.1)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Rasio Aspek</label>
+                  <select id="img-ratio"></select>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label>Seed (Opsional)</label>
+                  <input type="number" id="img-seed" placeholder="Acak" min="0" />
+                </div>
+                <div class="field">
+                  <label>Negative Prompt (Opsional)</label>
+                  <input type="text" id="img-negative" placeholder="blur, low quality, watermark" />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <label class="toggle-label">
+                  <input type="checkbox" id="img-enhance" checked />
+                  <span>Perkaya prompt otomatis</span>
+                </label>
+                <div class="field">
+                  <select id="img-prompt-provider" class="llm-provider-select" title="Provider Prompt Enhancer"></select>
+                </div>
+              </div>
+
+              <button type="submit" id="img-submit" class="btn btn-primary btn-lg">Generate Gambar</button>
+            </form>
+
+            <div class="panel result-card">
+              <div class="result-header">
+                <h3>Hasil Gambar</h3>
+                <span id="img-meta" class="muted-text"></span>
+              </div>
+              <div id="img-result" class="image-result-box empty-state-box">
+                Gambar yang dihasilkan akan tampil di sini.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 7. AUTO CAPTION (VIDEO SUBTITLE + SOSMED) ==================== -->
+        <section id="view-caption" class="view">
+          <div class="view-header">
+            <div>
+              <h1>Auto Caption</h1>
+              <p class="view-desc">Subtitle otomatis untuk video (<code>.srt</code>, <code>.vtt</code>, & burn-in <code>.mp4</code>) serta generator caption media sosial.</p>
+            </div>
+            <div class="tab-pills" id="cap-mode-tabs">
+              <button type="button" class="pill active" data-subview="video">Subtitle Video</button>
+              <button type="button" class="pill" data-subview="social">Caption Sosmed</button>
+            </div>
+          </div>
+
+          <!-- Sub-view 7A: Video Auto Subtitle -->
+          <div id="cap-subview-video" class="grid-2-asym">
+            <form id="vsub-form" class="panel form-stack">
+              <div class="field">
+                <label>File Video (MP4, WEBM, MOV, MKV)</label>
+                <div class="dropzone" id="vsub-dropzone">
+                  <input type="file" id="vsub-file" accept="video/*,.mp4,.webm,.mov,.mkv,.m4v" hidden />
+                  <div class="dropzone-content">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                    <div id="vsub-file-label">Pilih atau seret file video ke sini</div>
+                    <small>Maks 45 MB · Transkrip Whisper + subtitle HTML5 & burn-in ffmpeg</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label>Bahasa di Video</label>
+                  <select id="vsub-lang">
+                    <option value="">Deteksi Otomatis</option>
+                    <option value="id">Bahasa Indonesia</option>
+                    <option value="en">English</option>
+                    <option value="jw">Bahasa Jawa</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Terjemahkan Subtitle</label>
+                  <select id="vsub-translate">
+                    <option value="none">Tanpa terjemahan</option>
+                    <option value="Bahasa Indonesia">Ke Bahasa Indonesia</option>
+                    <option value="English">Ke English</option>
+                    <option value="Japanese (日本語)">Ke Japanese (日本語)</option>
+                    <option value="Korean (한국어)">Ke Korean (한국어)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Provider Terjemahan</label>
+                <select id="vsub-provider" class="llm-provider-select"></select>
+              </div>
+
+              <label class="toggle-label">
+                <input type="checkbox" id="vsub-burn" />
+                <span>Tempel permanen ke video (burn-in <code>.mp4</code> via ffmpeg — sedikit lebih lama)</span>
+              </label>
+
+              <button type="submit" id="vsub-submit" class="btn btn-primary btn-lg">Buat Auto Subtitle</button>
+            </form>
+
+            <div class="panel result-card">
+              <div class="result-header">
+                <h3>Pratinjau Video & Subtitle</h3>
+                <span id="vsub-meta" class="muted-text"></span>
+              </div>
+              <div id="vsub-output" class="vsub-result-box empty-state-box">
+                Unggah video untuk menghasilkan subtitle otomatis beserta pratinjau langsung.
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-view 7B: Caption Sosmed -->
+          <div id="cap-subview-social" class="grid-2-asym hidden">
+            <form id="cap-form" class="panel form-stack">
+              <div class="field">
+                <label>Foto (Opsional jika mengisi konteks)</label>
+                <div class="dropzone image-dropzone" id="cap-dropzone">
+                  <input type="file" id="cap-file" accept="image/*" hidden />
+                  <img id="cap-preview" class="preview-img hidden" alt="Pratinjau foto" />
+                  <div id="cap-placeholder" class="dropzone-content">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    <div>Pilih atau seret foto ke sini</div>
+                    <small>PNG, JPG, WEBP · Maks 15 MB</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Platform</label>
+                <div class="segmented" id="cap-platforms">
+                  <button type="button" class="seg-btn active" data-val="Instagram">Instagram</button>
+                  <button type="button" class="seg-btn" data-val="TikTok">TikTok</button>
+                  <button type="button" class="seg-btn" data-val="LinkedIn">LinkedIn</button>
+                  <button type="button" class="seg-btn" data-val="X (Twitter)">X</button>
+                  <button type="button" class="seg-btn" data-val="Alt-Text Aksesibilitas">Alt-Text</button>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label>Nada Bahasa</label>
+                  <select id="cap-tone">
+                    <option value="Menarik & Engaging">Engaging</option>
+                    <option value="Estetik & Puitis">Puitis</option>
+                    <option value="Profesional & Informatif">Profesional</option>
+                    <option value="Santai & Lucu">Santai</option>
+                    <option value="Promosi & Persuasif">Promosi</option>
+                    <option value="Edukatif">Edukatif</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Bahasa</label>
+                  <select id="cap-lang">
+                    <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                    <option value="English">English</option>
+                    <option value="Bilingual (Indonesia + English)">Bilingual (ID + EN)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Provider AI</label>
+                <select id="cap-provider" class="vision-provider-select"></select>
+              </div>
+
+              <div class="field">
+                <label>Konteks Tambahan (Opsional)</label>
+                <textarea id="cap-context" rows="3" placeholder="Contoh: Presentasi proyek akhir Cloud Computing di kampus..."></textarea>
+              </div>
+
+              <button type="submit" id="cap-submit" class="btn btn-primary btn-lg">Buat Caption</button>
+            </form>
+
+            <div class="panel result-card">
+              <div class="result-header">
+                <h3>Variasi Caption</h3>
+                <span id="cap-meta" class="muted-text"></span>
+              </div>
+              <div id="cap-output" class="caption-results empty-state-box">
+                Unggah foto atau isi konteks untuk menghasilkan caption.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 7.5 ARENA MODEL ==================== -->
+        <section id="view-arena" class="view">
+          <div class="view-header">
+            <div>
+              <h1>Arena Model</h1>
+              <p class="view-desc">Kirim satu prompt ke beberapa provider secara paralel untuk membandingkan kecepatan dan kualitas jawaban.</p>
+            </div>
+            <button type="button" id="arena-export-btn" class="btn btn-outline hidden">Ekspor Tabel (.md)</button>
+          </div>
+
+          <form id="arena-form" class="panel form-stack" style="margin-bottom: 18px;">
+            <div class="field">
+              <label>Prompt Pengujian</label>
+              <textarea id="arena-prompt" rows="3" placeholder="Contoh: Jelaskan perbedaan Docker container dan Virtual Machine secara ringkas dalam 3 poin."></textarea>
+            </div>
+            <div class="arena-bar">
+              <div id="arena-provider-checks" class="arena-checks"></div>
+              <button type="submit" id="arena-submit" class="btn btn-primary">Bandingkan Sekarang</button>
+            </div>
+          </form>
+
+          <div id="arena-results" class="arena-grid"></div>
+        </section>
+
+        <!-- ==================== 8. PROVIDER API ==================== -->
+        <section id="view-providers" class="view">
+          <div class="view-header">
+            <div>
+              <h1>Provider API</h1>
+              <p class="view-desc">Atur API key dan model dari beberapa provider. Perubahan disimpan langsung ke database container dan mendukung failover otomatis bila satu provider limit.</p>
+            </div>
+            <button id="providers-refresh-btn" class="btn btn-outline">Muat Ulang</button>
+          </div>
+
+          <div id="admin-pin-bar" class="pin-bar hidden">
+            <span class="muted-text">Menu ini dilindungi PIN Admin:</span>
+            <input type="password" id="admin-pin-input" placeholder="Masukkan PIN Admin" style="max-width:200px" />
+            <button type="button" id="admin-pin-unlock" class="btn btn-primary btn-sm">Buka Kunci</button>
+            <span id="admin-pin-status" class="muted-text"></span>
+          </div>
+
+          <div id="providers-list" class="provider-editor-list"></div>
+        </section>
+
+        <!-- ==================== 9. RIWAYAT ==================== -->
+        <section id="view-history" class="view">
+          <div class="view-header">
+            <div>
+              <h1>Riwayat</h1>
+              <p class="view-desc">Log hasil semua modul di volume <code>kanzai_data:/data</code>.</p>
+            </div>
+            <button id="history-refresh-btn" class="btn btn-outline">Muat Ulang</button>
+          </div>
+
+          <div class="filter-bar" id="history-filters">
+            <button class="pill active" data-skill="all">Semua</button>
+            <button class="pill" data-skill="chatbot">Chatbot</button>
+            <button class="pill" data-skill="audio_to_text">Audio→Text</button>
+            <button class="pill" data-skill="text_to_audio">Text→Audio</button>
+            <button class="pill" data-skill="translate">Translate</button>
+            <button class="pill" data-skill="image_to_text">Image→Text</button>
+            <button class="pill" data-skill="text_to_image">Text→Image</button>
+            <button class="pill" data-skill="auto_caption">Auto Caption</button>
+          </div>
+
+          <div id="history-grid" class="history-grid"></div>
+        </section>
+
+        <!-- ==================== 9. MONITOR ==================== -->
+        <section id="view-monitor" class="view">
+          <div class="view-header">
+            <div>
+              <h1>Monitor Container</h1>
+              <p class="view-desc">Metrik container Docker, status provider, dan latensi per modul.</p>
+            </div>
+            <div class="btn-group">
+              <a href="/health" target="_blank" class="btn btn-outline">/health</a>
+              <a href="/docs" target="_blank" class="btn btn-outline">/docs</a>
+              <button id="monitor-refresh-btn" class="btn btn-primary">Refresh</button>
+            </div>
+          </div>
+
+          <div id="monitor-kpis" class="kpi-strip"></div>
+
+          <div class="grid-2" style="margin-top: 20px;">
+            <div class="panel">
+              <h3 class="panel-subtitle">Provider & Model</h3>
+              <div id="monitor-providers" class="provider-list"></div>
+            </div>
+            <div class="panel">
+              <h3 class="panel-subtitle">Permintaan & Latensi</h3>
+              <div id="monitor-skills" class="skill-bars"></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

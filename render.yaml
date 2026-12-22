@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: kanzai
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./app/Dockerfile
+    dockerContext: ./app
+    healthCheckPath: /health
+    envVars:
+      - key: APP_NAME
+        value: KanzAI
+      - key: APP_AUTHOR
+        value: Elbha Aulia Kanza Prathista (23670114)
+      - key: AUTO_FAILOVER
+        value: "true"
+      - key: RATE_LIMIT_PER_MIN
+        value: "30"
+      - key: KANZAI_SECRET_KEY
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false
+      - key: ADMIN_PIN
+        sync: false
+      - key: GEMINI_API_KEY
+        value: ""
+      - key: OPENROUTER_API_KEY
+        value: ""
+      - key: HF_API_KEY
+        value: ""

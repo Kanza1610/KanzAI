@@ -1,0 +1,26 @@
+# ================= KanzAI — MODE RINGAN (DEFAULT) =================
+# 1 container ringan + 1 named volume persisten (SQLite + media hasil AI).
+# Semua inferensi AI (LLM, Whisper STT, Vision, TTS, Image Gen) berjalan
+# melalui Cloud API gratis (Groq + Edge Neural TTS + Pollinations).
+#
+# Cara menjalankan:
+#   1. Copy-Item .env.example .env    (isi STT_API_KEY, LLM_API_KEY, VISION_API_KEY)
+#   2. docker compose up -d --build
+#   3. docker compose ps
+#   4. Buka http://localhost:8000 dan http://localhost:8000/health
+services:
+  app:
+    build:
+      context: ./app
+    container_name: kanzai-app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - kanzai_data:/data
+      - ./contoh:/app/contoh:ro
+    restart: unless-stopped
+
+volumes:
+  kanzai_data:

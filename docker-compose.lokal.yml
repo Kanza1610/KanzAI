@@ -1,0 +1,57 @@
+# ================= KanzAI — MODE HYBRID / LOKAL (DENGAN OLLAMA) =================
+# Menjalankan LLM secara mandiri di container Ollama (cocok untuk PC/server lab RAM >= 8 GB),
+# sementara STT/Vision/TTS/Image tetap fleksibel memakai API dari .env.
+#
+# Cara menjalankan:
+#   docker compose -f docker-compose.lokal.yml up -d --build
+#   docker compose -f docker-compose.lokal.yml logs -f ollama-pull
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: kanzai-ollama
+    environment:
+      - OLLAMA_CONTEXT_LENGTH=8192
+    volumes:
+      - kanzai_ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    environment:
+      - OLLAMA_HOST=ollama:11434
+    entrypoint: ["ollama", "pull", "qwen2.5:3b"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: ./app
+    container_name: kanzai-app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - LLM_PROVIDER=api
+      - LLM_BASE_URL=http://ollama:11434/v1
+      - LLM_MODEL=qwen2.5:3b
+    volumes:
+      - kanzai_data:/data
+      - ./contoh:/app/contoh:ro
+    depends_on:
+      ollama-pull:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  kanzai_ollama_data:
+  kanzai_data:

@@ -1,0 +1,101 @@
+# Panduan Deploy Publik & Scaling Cloud — KanzAI
+
+`app/Dockerfile` KanzAI sudah mendukung variabel lingkungan `PORT` secara dinamis, keamanan **Admin PIN** (`ADMIN_PIN`), enkripsi API key di SQLite (`KANZAI_SECRET_KEY`), dan **Rate Limiting** (`RATE_LIMIT_PER_MIN`), sehingga image Docker yang sama bisa langsung di-deploy ke cloud publik.
+
+---
+
+## Opsi 0: Render.com (Gratis Rp 0, Tanpa Kartu Kredit — Direkomendasikan)
+
+Cocok untuk mahasiswa karena **100% gratis tanpa kartu bank**, langsung mendukung `Dockerfile` KanzAI lewat file `render.yaml`, mendapat **750 jam/bulan**, **HTTPS publik** (`https://kanzai.onrender.com`), dan **auto-deploy** setiap `git push` ke GitHub.
+
+### Langkah Deploy ke Render
+1. Push folder `kanzai` ke repository GitHub Anda *(pastikan `.env` tidak ikut ter-push — sudah otomatis diabaikan oleh `.gitignore`)*.
+2. Buka **[https://dashboard.render.com](https://dashboard.render.com)** lalu login dengan akun **GitHub**.
+3. Klik **New +** → **Blueprint** (atau **Web Service**), lalu pilih repository `kanzai` Anda.
+4. Render otomatis membaca `render.yaml` (`region: singapore`, `plan: free`, `Dockerfile: ./app/Dockerfile`).
+5. Isi **Environment Variables** yang diminta:
+   - `GROQ_API_KEY` = `gsk_...` *(wajib)*
+   - `GEMINI_API_KEY` = `AIza...` *(opsional)*
+   - `OPENROUTER_API_KEY` = `sk-or-v1-...` *(opsional)*
+   - `ADMIN_PIN` = buat PIN rahasia Anda (mis. `23670114` atau kode lain) agar menu **Provider API** terkunci dari publik
+   - `HF_API_KEY` = boleh dikosongkan
+6. Klik **Apply / Deploy Web Service** → tunggu build ±3–5 menit → KanzAI langsung online dengan link HTTPS publik!
+
+> **Tips saat demo:** Render Free menidurkan container setelah 15 menit tidak dipakai (*cold start* ±40–60 detik). Buka link-nya 1 menit sebelum demo di depan dosen agar sudah siap pakai.
+
+---
+
+## Opsi 1: Hugging Face Spaces (Gratis Tanpa Kartu Kredit — Paling Mudah & Lega)
+
+Cocok untuk demo mahasiswa karena mendapat **2 vCPU + 16 GB RAM + HTTPS publik gratis** tanpa kartu kredit (sangat lega untuk `ffmpeg` Video Auto Subtitle).
+
+1. Buat akun di [https://huggingface.co](https://huggingface.co) → klik **+ New Space**.
+2. Isi nama Space (mis. `kanzai`), pilih SDK **Docker (Blank)**, pilih hardware **CPU basic (Free)**.
+3. Upload isi folder `app/` ke repository Space (atau *push* lewat Git), pastikan `Dockerfile` berada di root Space.
+4. Masuk ke menu **Settings → Variables and secrets** pada Space Anda, lalu tambahkan **Secrets**:
+   - `PORT` = `7860`
+   - `GROQ_API_KEY` = `gsk_...`
+   - `GEMINI_API_KEY` = `AIza...` *(opsional)*
+   - `OPENROUTER_API_KEY` = `sk-or-v1-...` *(opsional)*
+   - `ADMIN_PIN` = `pin_rahasia_anda` *(wajib saat publik agar orang lain tidak bisa mengubah Provider API)*
+   - `KANZAI_SECRET_KEY` = `string_acak_panjang`
+5. Tunggu build selesai → KanzAI langsung online di `https://<username>-kanzai.hf.space`.
+
+---
+
+## Opsi 2: Google Cloud Run (Always Free 2 Juta Request/Bulan)
+
+### Apakah Google Cloud Run gratis?
+- **Kuota Always Free tiap bulan:** 2 juta request, 180.000 vCPU-detik, dan 360.000 GiB-detik gratis setiap bulan. Untuk demo proyek kuliah, pemakaian jauh di bawah batas gratis tersebut (**Rp 0**).
+- **Syarat wajib:** Google Cloud tetap mewajibkan **akun Billing terhubung (kartu debit berlogo Visa/Mastercard atau kartu kredit)** untuk verifikasi identitas anti-bot.
+- **Wajib pasang Budget Alert:** Di Google Cloud Console → **Billing → Budgets & alerts**, buat batas peringatan di angka `\$1` agar langsung dapat email bila ada lonjakan tak terduga.
+
+### Langkah Deploy ke Google Cloud Run
+1. Instal [Google Cloud CLI (`gcloud`)](https://cloud.google.com/sdk/docs/install) lalu login:
+   ```powershell
+   gcloud auth login
+   gcloud config set project NAMA_PROJECT_GCP_ANDA
+   gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
+   ```
+2. Deploy langsung dari folder `kanzai/app`:
+   ```powershell
+   cd "C:\semester 7\cloud computing\PROJECT AKHIR\kanzai\app"
+   gcloud run deploy kanzai `
+     --source . `
+     --region asia-southeast1 `
+     --allow-unauthenticated `
+     --memory 2Gi `
+     --cpu 2 `
+     --timeout 300 `
+     --max-instances 2 `
+     --set-env-vars "APP_NAME=KanzAI,ADMIN_PIN=ganti_pin_anda,RATE_LIMIT_PER_MIN=30" `
+     --set-env-vars "GROQ_API_KEY=gsk_...,GEMINI_API_KEY=AIza...,OPENROUTER_API_KEY=sk-or-..."
+   ```
+   > *(Untuk keamanan lebih tinggi di produksi, simpan API key di **Google Secret Manager** lalu pasang dengan `--set-secrets`.)*
+3. Setelah selesai, `gcloud` akan menampilkan URL HTTPS publik seperti `https://kanzai-xxxx-as.a.run.app`.
+
+---
+
+## Opsi 3: Demo Horizontal Scaling Lokal (Nginx + 3 Container)
+
+Untuk demonstrasi konsep **Load Balancing & Horizontal Scaling** di mata kuliah Cloud Computing:
+
+```powershell
+cd "C:\semester 7\cloud computing\PROJECT AKHIR\kanzai"
+docker compose -f docker-compose.scale.yml up -d --build --scale app=3
+docker compose -f docker-compose.scale.yml ps
+```
+
+Buka **http://localhost:8080/health** berulang kali — perhatikan field `"instance"` (ID container) bergantian di antara 3 container `kanzai` yang dilayani Nginx!
+
+---
+
+## Opsi 4: Push Image ke Docker Hub
+
+```powershell
+docker login
+docker build -t USERNAME_DOCKERHUB/kanzai:latest ./app
+docker push USERNAME_DOCKERHUB/kanzai:latest
+```
+
+Siapa pun dapat langsung menjalankan KanzAI dari mana saja dengan `docker pull USERNAME_DOCKERHUB/kanzai:latest`.
