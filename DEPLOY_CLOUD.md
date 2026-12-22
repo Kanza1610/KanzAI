@@ -17,8 +17,19 @@ KanzAI telah aktif secara publik di **Microsoft Azure Container Apps** (Azure fo
 2. **Azure Container Apps** di region `japaneast` menarik langsung image `ghcr.io/kanza1610/kanzai:latest` tanpa membutuhkan Azure Container Registry (ACR Tasks), dilengkapi HTTPS TLS otomatis dan scale-to-zero (`--min-replicas 0 --max-replicas 3`).
 3. Seluruh API key dan `ADMIN_PIN` disuntikkan melalui Azure Container Apps Environment Variables (tidak pernah disimpan di repository GitHub).
 
-### Perintah Update Image Setelah `git push` Baru
-Setelah workflow GitHub Actions selesai (hijau), perbarui container Azure cukup dengan satu baris di Azure Cloud Shell:
+### Auto-Deploy Otomatis Setiap `git push` (Full CI/CD)
+Workflow [.github/workflows/docker-ci.yml](.github/workflows/docker-ci.yml) sudah dilengkapi langkah **auto-deploy ke Azure Container Apps**. Cukup lakukan setup 1 kali:
+
+1. Buat Service Principal khusus Resource Group `kanzai-jp-rg` di Azure Cloud Shell:
+   ```bash
+   az ad sp create-for-rbac --name "kanzai-github-deploy" --role Contributor --scopes /subscriptions/26c41161-bc96-4bcf-baa5-1880fbefcab1/resourceGroups/kanzai-jp-rg --query "{clientId:appId, clientSecret:password, tenantId:tenant, subscriptionId:'26c41161-bc96-4bcf-baa5-1880fbefcab1'}" -o json
+   ```
+2. Salin seluruh output JSON `{ ... }` lalu simpan di GitHub repository → **Settings → Secrets and variables → Actions → New repository secret**:
+   - **Name:** `AZURE_CREDENTIALS`
+   - **Secret:** *(tempel JSON dari langkah 1)*
+3. Selesai! Setelah itu setiap `git push origin main`, GitHub Actions otomatis memvalidasi kode, build Docker image bertag commit SHA (`ghcr.io/kanza1610/kanzai:<sha>`), dan memperbarui revisi live di Azure tanpa perlu membuka portal Azure lagi.
+
+*(Atau jika ingin update manual lewat Azure Cloud Shell:)*
 
 ```bash
 az containerapp update \

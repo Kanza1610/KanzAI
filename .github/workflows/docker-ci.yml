@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -52,7 +53,7 @@ jobs:
           docker rm -f kanzai-ci
 
       - name: Log in to GitHub Container Registry (GHCR)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -60,7 +61,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish KanzAI image to GHCR
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
         uses: docker/build-push-action@v6
         with:
           context: ./app
@@ -68,3 +69,32 @@ jobs:
           tags: |
             ghcr.io/kanza1610/kanzai:latest
             ghcr.io/kanza1610/kanzai:${{ github.sha }}
+
+      - name: Check Azure auto-deploy configuration
+        id: azure_check
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        env:
+          AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
+        run: |
+          if [ -n "$AZURE_CREDENTIALS" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Secret AZURE_CREDENTIALS belum diatur di GitHub Secrets; lewati langkah deploy otomatis."
+          fi
+
+      - name: Azure Login
+        if: steps.azure_check.outputs.enabled == 'true'
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Auto-deploy new revision to Azure Container Apps
+        if: steps.azure_check.outputs.enabled == 'true'
+        run: |
+          az config set extension.use_dynamic_install=yes_without_prompt
+          az extension add --name containerapp --upgrade -y
+          az containerapp update \
+            --name kanzai \
+            --resource-group kanzai-jp-rg \
+            --image ghcr.io/kanza1610/kanzai:${{ github.sha }}
