@@ -10,7 +10,7 @@
 | **Nama Aplikasi** | **KanzAI** |
 | **URL Publik (Cloud Live)** | `https://kanzai.ashyground-76c54bbc.japaneast.azurecontainerapps.io/` |
 | **Repository & Container Image** | `https://github.com/Kanza1610/KanzAI` · `ghcr.io/kanza1610/kanzai:latest` |
-| **Platform Cloud & CI/CD** | Microsoft Azure Container Apps (`japaneast`, 1 vCPU / 2 GiB, Scale 0–3) + GitHub Actions CI/CD |
+| **Platform Cloud & CI/CD** | Microsoft Azure Container Apps (`japaneast`, 1 vCPU / 2 GiB, Scale 0–1, Azure Secrets) + GitHub Actions CI/CD |
 | **Teknologi Utama** | Docker, Docker Compose, Python 3.11, FastAPI, SQLite (Fernet), FFmpeg, Groq Cloud, Google Gemini, OpenRouter, Edge Neural TTS, Pollinations.ai |
 
 ---
@@ -70,8 +70,11 @@ Aplikasi dirancang menggunakan pendekatan *cloud-native* dan *stateless-compute 
 
 Aplikasi tidak hanya berjalan lokal menggunakan Docker Compose, melainkan telah di-deploy secara publik ke **Microsoft Azure Container Apps** dengan pipeline **GitHub Actions → GitHub Container Registry (GHCR) → Azure Container Apps**:
 
-1. **Otomasi CI/CD (`docker-ci.yml`)**: Setiap perubahan yang di-push ke branch `main` diuji sintaks Python (`py_compile`) dan JavaScript (`node --check`), dibangun menjadi image container Docker, diuji endpoint `/health` di dalam runner CI, lalu dipublikasikan otomatis ke `ghcr.io/kanza1610/kanzai:latest`.
-2. **Serverless Container Auto-Scaling**: Container berjalan dengan alokasi `1.0 vCPU` dan `2.0 GiB RAM`, mendukung *scale-to-zero* (`min-replicas: 0`) saat tidak ada trafik agar hemat kredit cloud, serta *auto-scale* otomatis hingga `3` replika saat beban meningkat.
+1. **Otomasi Full CI/CD (`docker-ci.yml`)**: Setiap perubahan yang di-push ke branch `main` diuji sintaks Python (`py_compile`) dan JavaScript (`node --check`), dibangun menjadi image container Docker, diuji endpoint `/health` di dalam runner CI, dipublikasikan otomatis ke `ghcr.io/kanza1610/kanzai:<commit-sha>`, lalu langsung di-deploy otomatis ke Azure Container Apps menggunakan Service Principal terbatas pada resource group `kanzai-jp-rg`.
+2. **Desain Scaling, Storage & Keamanan Cloud**:
+   - *Scale-to-Zero & Konsistensi Stateful (`min: 0, max: 1`)*: Container berjalan dengan alokasi `1.0 vCPU` dan `2.0 GiB RAM`, mendukung *scale-to-zero* saat idle untuk menghemat kredit cloud (saat demo presentasi dinaikkan sementara ke `min: 1` agar bebas *cold start*). Batas `max-replicas: 1` diterapkan secara sadar karena KanzAI memakai SQLite + media lokal (`/data/media/`) sehingga mencegah sesi/file terpecah antar-replika. Untuk pengembangan *horizontal scaling* (`> 1` replika) di produksi skala besar, state perlu dipisahkan ke managed PostgreSQL + Azure Blob Storage.
+   - *Ephemeral Storage vs Azure Files*: Di lokal (Docker Compose) data persisten memakai volume `kanzai_data:/data`, sedangkan di Azure Container Apps storage `/data` dibiarkan *ephemeral* karena meletakkan database SQLite di atas network share SMB (Azure Files) berisiko menyebabkan *database lock/corruption*.
+   - *Secrets & Batas Ingress*: API key, `ADMIN_PIN`, dan `KANZAI_SECRET_KEY` diamankan melalui **Azure Container Apps Secrets (`secretref`)**, dipadukan dengan rate limiter `35 req/menit` per-IP. Batas timeout HTTP ingress Azure Container Apps adalah 240 detik sehingga demo media direkomendasikan memakai file audio/video ukuran ringkas (< 15 MB).
 3. **Studi Kasus Cloud Engineering (Kendala Nyata & Solusi)**:
    - *Subscription Policy Restriction*: Region `southeastasia` dibatasi oleh kebijakan Azure for Students (`RequestDisallowedByAzure`); diidentifikasi melalui `az policy assignment list` (`japaneast`, `eastasia`, `indonesiacentral`, `australiaeast`, `indiasouthcentral`).
    - *ACR Tasks Restriction*: Build langsung di Azure Container Registry tidak diizinkan pada paket Student (`TasksOperationsNotAllowed`); diatasi dengan memisahkan proses build ke **GitHub Actions + GHCR**.
@@ -93,7 +96,7 @@ Pengujian dilakukan langsung ke URL publik `https://kanzai.ashyground-76c54bbc.j
 | **Text to Audio (Neural TTS)** | Edge Neural TTS (`id-ID-GadisNeural`) | **PASS** | Audio MP3 `29.5 KB`, gratis tanpa API key |
 | **Translate Multi Language** | Groq LLM (Auto-Failover) | **PASS** | Deteksi otomatis + gaya bahasa + catatan nuansa |
 | **Image to Text (OCR Vision)** | Groq Vision (`qwen/qwen3.8-27b`) | **PASS** | `3.09 dtk`, ekstraksi teks akurat |
-| **Text to Image** | Pollinations.ai (+ opsional HF) | **PASS** | Generate gambar AI + Prompt Enhancer |
+| **Text to Image** | Pollinations.ai (+ opsional HF) | **PASS** | `9.21 dtk`, gambar `768×768 px` (`35.7 KB`) + Prompt Enhancer |
 | **Auto Caption (Subtitle & Sosmed)** | Whisper + FFmpeg + Groq LLM | **PASS** | 3 variasi caption + 8 tagar & burn-in `.mp4` |
 
 ---

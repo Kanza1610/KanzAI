@@ -6,16 +6,17 @@
 
 ## Produksi Aktif: Microsoft Azure Container Apps + GitHub Actions GHCR
 
-KanzAI telah aktif secara publik di **Microsoft Azure Container Apps** (Azure for Students, tanpa kartu kredit, region **Japan East / Tokyo**, 1.0 vCPU, 2.0 GiB RAM, *auto-scale* 0–3 replika):
+KanzAI telah aktif secara publik di **Microsoft Azure Container Apps** (Azure for Students, tanpa kartu kredit, region **Japan East / Tokyo**, 1.0 vCPU, 2.0 GiB RAM, *scale* `0–1` replika):
 
 - **URL Publik HTTPS:** `https://kanzai.ashyground-76c54bbc.japaneast.azurecontainerapps.io/`
 - **Health Endpoint:** `https://kanzai.ashyground-76c54bbc.japaneast.azurecontainerapps.io/health`
 - **Registry Image:** `ghcr.io/kanza1610/kanzai:latest` *(dibangun otomatis oleh `.github/workflows/docker-ci.yml`)*
 
 ### Arsitektur Deployment Azure yang Digunakan
-1. Setiap `git push` ke branch `main` memicu **GitHub Actions** (`docker-ci.yml`) untuk menjalankan validasi sintaks Python/JS, build Docker image multi-platform, smoke-test `/health`, lalu mempublikasikan image ke **GitHub Container Registry (GHCR)**.
-2. **Azure Container Apps** di region `japaneast` menarik langsung image `ghcr.io/kanza1610/kanzai:latest` tanpa membutuhkan Azure Container Registry (ACR Tasks), dilengkapi HTTPS TLS otomatis dan scale-to-zero (`--min-replicas 0 --max-replicas 3`).
-3. Seluruh API key dan `ADMIN_PIN` disuntikkan melalui Azure Container Apps Environment Variables (tidak pernah disimpan di repository GitHub).
+1. Setiap `git push` ke branch `main` memicu **GitHub Actions** (`docker-ci.yml`) untuk menjalankan validasi sintaks Python/JS, build Docker image, smoke-test `/health`, mempublikasikan image bertag unik commit SHA ke **GitHub Container Registry (GHCR)**, lalu otomatis memperbarui container Azure.
+2. **Azure Container Apps** di region `japaneast` menarik langsung image dari GHCR tanpa membutuhkan Azure Container Registry (ACR Tasks), dilengkapi HTTPS TLS otomatis dan *scale-to-zero* (`--min-replicas 0 --max-replicas 1`).
+3. **Alasan `max-replicas: 1` & Ephemeral Storage:** Karena KanzAI menyimpan sesi SQLite dan berkas media (`/data/media/`) pada disk lokal container, batas `max-replicas: 1` menjaga konsistensi data antar-request (menghindari file media `404` atau sesi terpecah antar-replika) sekaligus menghindari risiko *file locking/corrupt* SQLite di atas SMB (Azure Files). Saat tidak ada trafik, container tidur otomatis (riwayat bersifat *ephemeral*); untuk demo presentasi, set sementara `--min-replicas 1`.
+4. **Azure Container Apps Secrets:** Seluruh API key (`GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`), `ADMIN_PIN`, dan `KANZAI_SECRET_KEY` disimpan sebagai **Azure Secrets (`secretref`)** di Portal Azure (`Settings → Secrets`) dan direferensikan oleh *Environment Variables* sehingga tidak pernah tampil dalam teks polos maupun masuk repository GitHub.
 
 ### Auto-Deploy Otomatis Setiap `git push` (Full CI/CD)
 Workflow [.github/workflows/docker-ci.yml](.github/workflows/docker-ci.yml) sudah dilengkapi langkah **auto-deploy ke Azure Container Apps**. Cukup lakukan setup 1 kali:

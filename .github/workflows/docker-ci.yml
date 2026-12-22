@@ -97,4 +97,5 @@ jobs:
           az containerapp update \
             --name kanzai \
             --resource-group kanzai-jp-rg \
-            --image ghcr.io/kanza1610/kanzai:${{ github.sha }}
+            --image ghcr.io/kanza1610/kanzai:${{ github.sha }} \
+            --max-replicas 1

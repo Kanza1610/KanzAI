@@ -48,12 +48,13 @@ KanzAI mendukung banyak provider AI sekaligus yang dapat dipilih per-modul maupu
   [Git Push (main)] ──► [GitHub Actions CI/CD] ──► [GHCR: ghcr.io/kanza1610/kanzai:latest]
                            (Syntax + Build + /health)                │
                                                                      ▼
-  [Browser / HP] ──HTTPS──► [Microsoft Azure Container Apps (Japan East · 1 vCPU · 2 GiB · Scale 0-3)]
+  [Browser / HP] ──HTTPS──► [Microsoft Azure Container Apps (Japan East · 1 vCPU · 2 GiB · Scale 0-1)]
                                  │  (atau Lokal: Docker Compose http://localhost:8000)
+                                 ├──► Secrets ─► Azure Container Apps Secrets (GROQ, GEMINI, OPENROUTER, PIN)
                                  ├──► HTTPS ──► Groq Cloud / Google Gemini / OpenRouter (Auto-Failover)
                                  ├──► HTTPS ──► Edge Neural TTS / gTTS (Gratis tanpa key)
                                  ├──► HTTPS ──► Pollinations.ai / Hugging Face (Text-to-Image gratis)
-                                 └──► Storage ► SQLite (Fernet Encrypted Keys) + Media Output (/data)
+                                 └──► Storage ► SQLite + Media Output (/data · Volume lokal / Ephemeral cloud)
 ```
 
 ---
