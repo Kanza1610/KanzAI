@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   verify-and-build:
     runs-on: ubuntu-latest
@@ -47,19 +51,20 @@ jobs:
           curl -fsS http://localhost:8000/health | grep '"app":"ok"'
           docker rm -f kanzai-ci
 
-      - name: Push to Docker Hub (optional on main when secrets configured)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != ''
+      - name: Log in to GitHub Container Registry (GHCR)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push tagged image
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != ''
+      - name: Publish KanzAI image to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: docker/build-push-action@v6
         with:
           context: ./app
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/kanzai:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/kanzai:${{ github.sha }}
+            ghcr.io/kanza1610/kanzai:latest
+            ghcr.io/kanza1610/kanzai:${{ github.sha }}
